@@ -118,7 +118,7 @@ If the action isn't allowed right now, `changed` is `false` and no state update 
 - Put the server's `reason` on the page, including errors.
 - Show DFA acceptance separately from overall ticket admission.
 - Only send `event_day` as an integer `1`, `2`, or `3`.
-- A QR image should decode into the *same* `ticket_id` field as manual entry.
+- Tickets are entered manually (no QR). The ticket code and the chosen event day are sent as typed.
 - Never show a pretend ACCEPT if the request fails. Show an error instead.
 
 If we need a different field or endpoint, let's update this document **in the same pull request**. — Nathan

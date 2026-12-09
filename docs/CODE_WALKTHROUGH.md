@@ -152,7 +152,7 @@ The other routes show samples, gate status, and actions. `POST /api/reset-demo` 
 
 ## 6. `static/index.html` — what appears on the screen
 
-**Iyuh implements; Louise designs.** HTML is the **structure** of the page. It gives us the ticket field, day selector, Verify button, QR-image input, simulated sensor buttons, results, and the sample-ticket table.
+**Iyuh implements; Louise designs.** HTML is the **structure** of the page. It gives us the ticket field, day selector, Verify button, simulated sensor buttons, results, and the sample-ticket table.
 
 Look for IDs such as `ticket`, `day`, `scan-form`, `message`, and `dfa-trace`. JavaScript uses these IDs to find elements and update them. If we rename an HTML ID, we must also update `static/app.js`.
 
@@ -169,7 +169,7 @@ JavaScript is used on the **frontend only**. Python is still responsible for the
 - `showResult(data)` puts the returned result into the visible panels.
 - `refreshTickets()` redraws the sample ticket table.
 - Button listeners send scan, passage, exit, timeout, and reset requests.
-- QR-image handling uses the browser's `BarcodeDetector` **where available**; the decoded text is placed into the exact same ticket field used for manual entry.
+- Ticket input is manual only (no QR): the code is typed and the event day is chosen from a Day 1–3 dropdown.
 
 **Big rule:** Don't add a separate "is valid" decision in JavaScript. If we made the frontend decide independently, we could show an ACCEPT even when the Python machine rejected it.
 
@@ -182,11 +182,10 @@ JavaScript is used on the **frontend only**. Python is still responsible for the
 
 Run the tests using the command in `START_HERE.md`. If someone changes the automata, the tests should help us catch accidental changes to our proposal rules.
 
-## 10. `requirements.txt`, `.github/`, and `samples/`
+## 10. `requirements.txt` and `.github/`
 
 - `requirements.txt` lists just **Flask** and **pytest**.
 - `.github/workflows/tests.yml` tells GitHub to run tests whenever someone pushes or opens a pull request.
-- `samples/` has QR images for our fictional ticket codes. They are demo inputs, not proof that a ticket is authentic.
 - `.gitignore` keeps `.venv`, Python caches, and other local files out of the repository.
 
 ## A last reminder

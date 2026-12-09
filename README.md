@@ -19,7 +19,7 @@ We kept it simple on purpose. **No database, no SSMS, and no SQL Server.** Our t
 ## The short explanation
 
 ```text
-Ticket typed / QR decoded
+Ticket code + event day typed manually
              |
              v
     DFA reads every character       <- Is the ticket FORMAT correct?
@@ -54,8 +54,8 @@ Contixver/
 ├── static/
 │   ├── index.html              <- Page structure
 │   ├── style.css               <- Appearance
-│   └── app.js                  <- Buttons, requests, QR image handling
-├── samples/                    <- Two sample QR images
+│   ├── app.js                  <- Buttons, requests, rendering results
+│   └── icon-*.svg              <- Icons exported from the Figma design
 ├── tests/                      <- Automated checks for our rules
 ├── docs/                       <- Guides for the whole team
 └── .github/workflows/tests.yml <- Automated tests on GitHub
@@ -66,14 +66,14 @@ Contixver/
 - **Nathan — Backend:** Python, Flask, `dfa.py`, `mealy.py`, `service.py`, and `tickets.py`.
 - **Mhykee — QA Testing:** Python pytest tests, manual test runs, bug reports, test evidence.
 - **Louise — UI/UX:** Figma layouts, clearer screens, visual behavior, usability checks.
-- **Iyuh — Frontend:** HTML, CSS, JavaScript, optional QR-image input, and API integration.
+- **Iyuh — Frontend:** HTML, CSS, JavaScript (manual ticket + day input), and API integration.
 
 ## A few things to remember
 
 1. Our sample records and changing ticket-day states live **in Python memory**. They reset when the app restarts. We do **not** share live status between laptops.
 2. The **event day** dropdown simulates the venue's selected day; it is not determined by the ticket owner. A real venue would supply its official event date separately.
 3. The "Confirm passage" and "Record verified exit" buttons represent **simulated trusted sensors**, not real proof of physical movement.
-4. QR codes can be copied. A correct format is **not proof of authenticity**. Contixver is an educational prototype, not an actual venue security system.
+4. Ticket codes can be copied. A correct format is **not proof of authenticity**. Contixver is an educational prototype, not an actual venue security system.
 5. The Flask development server is for **local testing only**, not public deployment.
 
 Let's make sure all four of us can explain the two machines, kahit iba-iba yung assigned tasks natin. — Nathan

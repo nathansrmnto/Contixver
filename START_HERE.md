@@ -114,7 +114,7 @@ Try these additional examples:
 
 The table at the bottom of the page shows our predetermined tickets and each day's current usage state. **Reset demo usage history** resets those changing states without deleting tickets.
 
-We also included two example QR images under `samples/`. QR-image scanning is **optional** because not every browser supports the built-in `BarcodeDetector`. Manual input always works.
+There is no QR scanning: type the ticket code and pick the event day (Day 1–3) manually. Clicking a row in the table loads that ticket into the input.
 
 ## 7. Before editing anything
 
@@ -133,7 +133,6 @@ We also included two example QR images under `samples/`. QR-image scanning is **
 | Port 5000 already in use | Stop the old Flask terminal, or run with `--port 5001` and open that address. |
 | Ticket says format rejected | Check `EVT` capitalization, dashes, nonzero day bits, and five-digit serial. |
 | Gate is already open | Confirm passage or timeout for the ticket that currently holds the gate (or reset the demo). |
-| QR upload doesn't work | Your browser may not support QR decoding; type the ticket number instead. |
 | Changes disappear after restart | Expected: we deliberately chose **temporary Python memory**, not a database. |
 
 If we're stuck, let's share a screenshot and the exact error message. Easier to debug that way. — Nathan

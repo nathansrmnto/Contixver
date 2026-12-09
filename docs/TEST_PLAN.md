@@ -65,8 +65,7 @@ The ticket records are in `tickets.py`. **No SSMS or SQL queries are needed.**
 - [ ] After passage, the sample table shows Inside for the right ticket/day.
 - [ ] After a page refresh (while Python keeps running), usage history is still in memory.
 - [ ] After restarting Flask, usage history resets (that's expected).
-- [ ] Optional QR upload reads an included sample image **in a browser that supports BarcodeDetector**.
-- [ ] If QR decoding is not supported, manual entry still works.
+- [ ] Manual ticket entry and Day 1–3 selection work in Chrome, Edge, and Firefox.
 - [ ] Errors are shown, not disguised as an ACCEPT.
 
 ## 5. Running the tests

@@ -35,7 +35,7 @@ Hi guys! Since may assigned roles na tayo, here's the starting breakdown. Hindi 
 **Files to read first:** `static/index.html`, `docs/API_CONTRACT.md`, `docs/TEST_PLAN.md`.
 
 - [ ] Review the sample interface, identify confusing labels, and propose a simpler layout.
-- [ ] Design the **ticket field, event-day choice, QR option, and Verify button**.
+- [ ] Design the **ticket field, event-day choice, and Verify button**.
 - [ ] Design result states for **DFA accepted/rejected**, **registry eligible/ineligible**, and **Mealy approved/blocked**.
 - [ ] Show separate gate status and ticket-day history so users don't confuse them.
 - [ ] Consider small screens, loading/error states, and clear instructions.
@@ -52,7 +52,7 @@ Hi guys! Since may assigned roles na tayo, here's the starting breakdown. Hindi 
 - [ ] Keep the JavaScript connected to Flask routes such as `/api/scan`.
 - [ ] Show DFA trace and Mealy outputs clearly, not just a raw JSON dump.
 - [ ] Make passage, exit, timeout, and reset buttons understandable.
-- [ ] Test the optional QR-image input (and manual fallback) on available browsers.
+- [ ] Test manual ticket + event-day input on available browsers.
 - [ ] Check usability, screen sizes, and error handling with Mhykee.
 
 **Done when:** Users can follow a first entry → duplicate → exit → re-entry scenario without confusion.
