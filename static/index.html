@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contixver · Ticket verifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- 1. Navigation -->
+  <header class="nav">
+    <a class="brand" href="#top" id="top">
+      <img src="/icon-brand-ticket.svg" width="24" height="24" alt="">
+      <span>contixver</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#verify" class="is-current">Ticket verifier</a>
+      <a href="#how-it-works">How it works</a>
+    </nav>
+    <span class="local-badge">
+      <img src="/icon-local-dot.svg" width="6" height="6" alt="">
+      LOCAL DEMO
+    </span>
+  </header>
+
+  <main>
+    <!-- 2. Page header -->
+    <section class="page-header">
+      <p class="eyebrow"><span class="accent">CONCERT TICKET VERIFIER</span><span class="muted">/&nbsp;&nbsp; AUTOMATA IN ACTION</span></p>
+      <div class="title-row">
+        <h1>Every entry starts here.</h1>
+        <span class="course-label">COSC 302&nbsp; /&nbsp; Automata &amp; Language Theory</span>
+      </div>
+      <p class="lede">Check the format. Verify the ticket. Simulate admission, one transition at a time.</p>
+    </section>
+
+    <!-- 3. Verification workspace -->
+    <section class="workspace" id="verify">
+      <!-- 01 Ticket entry -->
+      <form class="panel entry-panel" id="scan-form" novalidate>
+        <div class="entry-heading">
+          <span class="glyph"><img src="/icon-glyph-ticket.svg" width="22" height="22" alt=""></span>
+          <div class="entry-title">
+            <h2>Verify a ticket</h2>
+            <p>Type the ticket code and choose the event day.</p>
+          </div>
+          <span class="step-number muted">01</span>
+        </div>
+
+        <div class="field">
+          <label for="ticket-id" class="field-label">Ticket code</label>
+          <div class="code-input">
+            <img src="/icon-input-ticket.svg" width="20" height="20" alt="">
+            <input id="ticket-id" name="ticket_id" type="text" autocomplete="off" spellcheck="false"
+                   placeholder="EVT-101-19324" value="EVT-101-19324" aria-describedby="format-help">
+          </div>
+          <p class="format-help" id="format-help">
+            <span>Format:</span><strong>EVT-BBB-NNNNN</strong><span class="dim">•</span><span>BBB = binary day access</span>
+          </p>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <span class="field-label" id="day-label">Simulated event day</span>
+            <span class="field-hint">Venue-controlled simulation</span>
+          </div>
+          <!-- Custom dropdown (ARIA listbox). The hidden input holds the chosen day. -->
+          <div class="day-select" id="day-select">
+            <button type="button" class="day-trigger" id="day-trigger"
+                    aria-haspopup="listbox" aria-expanded="false" aria-controls="day-menu"
+                    aria-labelledby="day-label day-trigger-text">
+              <span class="day-trigger-text" id="day-trigger-text">Day 1</span>
+              <span class="day-count" id="day-count">DAY 01 / 03</span>
+              <img class="day-chevron" src="/icon-chevron.svg" width="18" height="18" alt="">
+            </button>
+            <ul class="day-menu" id="day-menu" role="listbox" tabindex="-1" aria-labelledby="day-label" hidden>
+              <li role="option" id="day-option-1" data-day="1" aria-selected="true">
+                <span class="opt-num">01</span>
+                <span class="opt-text"><strong>Day 1</strong><small class="opt-hint"></small></span>
+                <svg class="opt-check" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </li>
+              <li role="option" id="day-option-2" data-day="2" aria-selected="false">
+                <span class="opt-num">02</span>
+                <span class="opt-text"><strong>Day 2</strong><small class="opt-hint"></small></span>
+                <svg class="opt-check" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </li>
+              <li role="option" id="day-option-3" data-day="3" aria-selected="false">
+                <span class="opt-num">03</span>
+                <span class="opt-text"><strong>Day 3</strong><small class="opt-hint"></small></span>
+                <svg class="opt-check" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </li>
+            </ul>
+            <input type="hidden" id="event-day" name="event_day" value="1">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-verify" id="verify-btn">
+          <img src="/icon-scan.svg" width="18" height="18" alt="">
+          <span>Verify ticket</span>
+        </button>
+
+        <p class="note">
+          <img src="/icon-info.svg" width="15" height="15" alt="">
+          Local sample registry. No database connection required.
+        </p>
+      </form>
+
+      <!-- 02 Gate simulation -->
+      <aside class="panel gate-panel" aria-labelledby="gate-title">
+        <div class="section-heading">
+          <span class="step-number accent">02</span>
+          <h2 id="gate-title">Gate simulation</h2>
+          <span class="tag">DEMO</span>
+        </div>
+
+        <div class="gate-status is-locked" id="gate-status" aria-live="polite">
+          <div class="gate-labels">
+            <span class="gate-kicker"><span class="gate-dot" aria-hidden="true"></span>GATE STATUS</span>
+            <strong id="gate-value">LOCKED</strong>
+          </div>
+          <span class="gate-event" id="gate-event" hidden></span>
+        </div>
+
+        <div class="ticket-card">
+          <p class="ticket-serial mono" id="summary-ticket">—</p>
+          <div class="perforation"></div>
+          <div class="day-access">
+            <span>Day access</span>
+            <span class="day-chip" data-day="1">Day 1</span>
+            <span class="day-chip" data-day="2">Day 2</span>
+            <span class="day-chip" data-day="3">Day 3</span>
+          </div>
+        </div>
+
+        <div class="attendee-state">
+          <span>Ticket-day state</span>
+          <span class="state-pill" id="state-pill">—</span>
+        </div>
+
+        <div class="sensor-actions">
+          <div class="sensor-row">
+            <button type="button" class="btn" data-action="passage" disabled>Confirm passage</button>
+            <button type="button" class="btn" data-action="exit" disabled>Record verified exit</button>
+          </div>
+          <button type="button" class="btn" data-action="timeout" disabled>Simulate timeout</button>
+        </div>
+
+        <p class="small-print">These buttons simulate trusted entrance/exit sensors. They do not prove that a person actually entered or exited.</p>
+
+        <button type="button" class="btn btn-outline" id="reset-btn">Reset demo usage history</button>
+
+        <p class="caption" id="gate-caption">CURRENT STATE · NO TICKET SELECTED</p>
+      </aside>
+    </section>
+
+    <!-- 4. Machine results -->
+    <section class="section" aria-labelledby="results-title">
+      <div class="section-heading">
+        <span class="step-number accent">03</span>
+        <h2 id="results-title">What happened?</h2>
+        <span class="tag" id="last-event">NO EVENT YET</span>
+      </div>
+      <div class="panel results-panel">
+        <div class="banner is-idle" id="banner" role="status" aria-live="polite">
+          <strong id="banner-reason">Enter a ticket code and press Verify ticket.</strong>
+          <span id="banner-context"></span>
+        </div>
+
+        <div class="decision-grid">
+          <div class="decision-card">
+            <span class="card-label">DFA format</span>
+            <strong id="dfa-value">—</strong>
+            <small id="dfa-note">Waiting for a ticket</small>
+          </div>
+          <div class="decision-card">
+            <span class="card-label">Decision stage</span>
+            <strong id="stage-value">—</strong>
+            <small id="stage-note">Input → DFA → Registry → Mealy</small>
+          </div>
+          <div class="decision-card">
+            <span class="card-label">Mealy state</span>
+            <strong id="mealy-value" class="accent">—</strong>
+            <small id="mealy-note">No transition yet</small>
+          </div>
+          <div class="decision-card">
+            <span class="card-label">Mealy outputs</span>
+            <strong id="outputs-value">—</strong>
+            <small id="outputs-note">Gate is locked</small>
+          </div>
+        </div>
+
+        <div class="trace-intro">
+          <div>
+            <h3>DFA character trace</h3>
+            <p id="trace-sub">Every character causes a state change.</p>
+          </div>
+          <span class="tag accent" id="trace-count"></span>
+        </div>
+        <ol class="trace" id="trace"><li class="trace-empty">No ticket verified yet.</li></ol>
+
+        <details class="raw">
+          <summary><img class="raw-arrow" src="/icon-chevron.svg" width="18" height="18" alt=""><strong>Show raw API response</strong><span class="dim">Useful for backend + QA</span></summary>
+          <pre id="raw-json">{}</pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- 5. Registry -->
+    <section class="section" aria-labelledby="registry-title">
+      <div class="section-heading">
+        <span class="step-number accent">04</span>
+        <h2 id="registry-title">Predetermined tickets &amp; demo history</h2>
+        <button type="button" class="btn btn-small" id="refresh-btn">Refresh</button>
+      </div>
+      <div class="panel registry-panel">
+        <div class="registry-context">
+          <p>Fictional tickets saved in Python memory. Usage states reset when the app restarts.</p>
+          <span class="tag" id="ticket-count">— SAMPLE TICKETS</span>
+        </div>
+        <div class="table-wrap">
+          <table class="registry">
+            <thead>
+              <tr><th>Ticket</th><th>Registry status</th><th>Included days</th><th>Re-entry</th><th>Day 1</th><th>Day 2</th><th>Day 3</th></tr>
+            </thead>
+            <tbody id="registry-body"><tr><td colspan="7" class="dim">Loading…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="registry-notes">
+          <p>Usage is tracked per ticket, per event day. Click a row to load that ticket.</p>
+          <span id="registry-updated">Live snapshot</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Format guide -->
+    <section class="section" id="how-it-works">
+      <div class="panel format-panel">
+        <div class="format-intro">
+          <h3>Anatomy of a ticket</h3>
+          <p>One fixed format. Three parts.</p>
+          <span class="mono accent">EVT-BBB-NNNNN</span>
+        </div>
+        <div class="format-parts">
+          <div><span class="mono accent">EVT</span><strong>Exact prefix</strong><p>Must be uppercase EVT.</p></div>
+          <div><span class="mono accent">BBB</span><strong>Day access</strong><p>Three binary digits for Days 1–3. Cannot be 000.</p></div>
+          <div><span class="mono accent">NNNNN</span><strong>Serial number</strong><p>Exactly five numeric digits.</p></div>
+        </div>
+        <div class="format-callout">
+          <strong>Valid format ≠ issued ticket</strong>
+          <p>EVT-101-99999 passes the DFA but is not in the sample registry.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Prototype notice -->
+    <section class="section notice-wrap">
+      <div class="notice">
+        <img src="/icon-notice-info.svg" width="20" height="20" alt="">
+        <div>
+          <strong>A learning environment, not a security system.</strong>
+          <p>Ticket codes can be copied. Passage and exit actions simulate trusted sensors. Ticket states are local to this session and reset when the app restarts.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand"><strong>contixver</strong><span>/&nbsp; Concert Ticket Verifier</span></div>
+    <span>Built to explain the machines behind admission.</span>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

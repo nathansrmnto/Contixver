@@ -26,7 +26,7 @@ I decided to focus on **Automata**, so we removed the SQL Server database and ke
 - DFA character-by-character recognition, accepting state `q13`, trap `qT`;
 - Five-state Mealy controller and its formal transition/output rules;
 - First Entry Pending, passage confirmation, duplicate rejection, exit, re-entry, and timeout;
-- Manual input and optional QR-image input;
+- Manual ticket and event-day input (QR input removed);
 - One-gate classroom simulation;
 - Python backend / Flask API and HTML/CSS/JavaScript frontend.
 
