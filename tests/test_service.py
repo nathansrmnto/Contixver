@@ -222,3 +222,34 @@ def test_reset_returns_everything_to_unused_and_locks_gate(service):
     assert service.gate_status() == "LOCKED"
     assert service.registry.get_state(TICKET, 1) == "q0"
     assert len(service.demo_tickets()) == 4  # sample tickets remain
+
+def test_mealy_trace_records_ticket_history(service):
+    ticket = "EVT-101-19324"
+
+    service.scan(ticket, 1)
+    service.event(ticket, 1, "passage")
+    service.scan(ticket, 1)
+
+    row = next(
+        r for r in service.demo_tickets()
+        if r["ticket_id"] == ticket
+    )
+
+    steps = row["mealy_trace"]["1"]
+
+    assert [(s["from"], s["to"]) for s in steps] == [
+        ("q0", "q1"),
+        ("q1", "q2"),
+        ("q2", "q2"),
+    ]
+
+    assert steps[-1]["outputs"] == ["REJECT_DUPLICATE"]
+    assert row["mealy_trace"]["3"] == []
+
+    service.reset_demo()
+
+    cleared = next(
+        r for r in service.demo_tickets()
+        if r["ticket_id"] == ticket
+    )
+    assert cleared["mealy_trace"]["1"] == []

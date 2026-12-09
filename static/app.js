@@ -332,6 +332,61 @@ function findPendingAdmission(){
   return null;
 }
 
+
+function renderMealyTrace() {
+  const list = $("mealy-trace");
+  const count = $("mealy-trace-count");
+
+  list.replaceChildren();
+
+  // Find the current ticket and selected event day.
+  const row = currentRow();
+  const day = daySelect.value;
+
+  // Read its saved Mealy history from the registry response.
+  const steps = row?.mealy_trace?.[day] || [];
+
+  count.textContent =
+    `${steps.length} EVENT${steps.length === 1 ? "" : "S"}`;
+
+  if (steps.length === 0) {
+    list.append(
+      el(
+        "li",
+        "mealy-trace-empty",
+        "No Mealy transitions recorded for this ticket and day."
+      )
+    );
+    return;
+  }
+
+  steps.forEach((step, index) => {
+    const item = el("li", "mealy-trace-step");
+
+    const event = el(
+      "span",
+      "mealy-trace-input",
+      `${index + 1}. ${step.input}`
+    );
+
+    const transition = el(
+      "strong",
+      "mealy-trace-state",
+      `${step.from} → ${step.to}`
+    );
+
+    const output = el(
+      "span",
+      "mealy-trace-output",
+      step.outputs.join(" + ")
+    );
+
+    item.append(event, transition, output);
+    list.append(item);
+  });
+}
+
+
 function renderGatePanel() {
   const ticket = ticketInput.value;
   const day = daySelect.value;
@@ -404,6 +459,8 @@ function renderGatePanel() {
   $("gate-caption").textContent = ticket
     ? `CURRENT STATE · ${ticket} / DAY ${day}`
     : "CURRENT STATE · NO TICKET ENTERED";
+
+  renderMealyTrace();
 }
 
 $("return-pending").addEventListener("click", () => {

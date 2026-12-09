@@ -88,6 +88,8 @@ class TicketService:
             move = transition(state, event)
             approved = "ACCEPT" in move.outputs
 
+            self.registry.add_mealy_step(ticket_id, day, self._mealy_info(move))
+
             if approved:
                             self.registry.set_state(ticket_id, day, move.next_state)
                             self.registry.pending_gate = (ticket_id, day)
@@ -141,6 +143,9 @@ class TicketService:
                         "reason": "This action is not applicable in the current state.",
                         "mealy": self._mealy_info(move)}
 
+            # Record successful sensor-driven Mealy transitions.
+            self.registry.add_mealy_step(ticket_id, day, self._mealy_info(move))
+
             self.registry.set_state(ticket_id, day, move.next_state)
             if kind in ("passage", "timeout"):
                 self.registry.pending_gate = None
@@ -167,6 +172,10 @@ class TicketService:
                     "day_mask": ticket["day_mask"],
                     "reentry_allowed": ticket["reentry_allowed"],
                     "days": days,
+                    "mealy_trace":{
+                        str(day): list(self.registry.mealy_history.get((ticket_id, day), []))
+                        for day in (1, 2, 3)
+                    },
                 })
             return rows
 

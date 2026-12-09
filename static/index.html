@@ -213,6 +213,26 @@
           <span class="tag accent" id="trace-count"></span>
         </div>
         <ol class="trace" id="trace"><li class="trace-empty">No ticket verified yet.</li></ol>
+        
+        <!-- Mealy transition history -->
+        <div class="trace-intro">
+          <div>
+            <h3>Mealy event trace</h3>
+            <p>
+              Shows the sequence of admission events
+              for the selected ticket and event day.
+            </p>
+          </div>
+          <span class="tag accent" id="mealy-trace-count">
+            0 EVENTS
+          </span>
+        </div>
+
+        <ol class="mealy-trace" id="mealy-trace">
+          <li class="mealy-trace-empty">
+            No Mealy transitions recorded yet.
+          </li>
+        </ol>
 
         <details class="raw">
           <summary><img class="raw-arrow" src="/icon-chevron.svg" width="18" height="18" alt=""><strong>Show raw API response</strong><span class="dim">Useful for backend + QA</span></summary>

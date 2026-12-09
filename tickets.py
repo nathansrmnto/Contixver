@@ -54,6 +54,7 @@ class TicketRegistry:
         self.tickets = deepcopy(SEED_TICKETS)
         self.usage = {}              # Example: ("EVT-101-19324", 1): "q2"
         self.pending_gate = None     # Example: ("EVT-101-19324", 1)
+        self.mealy_history = {}      # Example: ("EVT-101-19324", 1): ["q0", "q1", "q2"]    
         self.lock = RLock()
 
     def get_ticket(self, ticket_id):
@@ -68,7 +69,17 @@ class TicketRegistry:
         """Remember one transition for one specific ticket on one day."""
         self.usage[(ticket_id, day)] = state
 
+    def add_mealy_step(self, ticket_id, day, step):
+        """Record one Mealy transition for a ticket and event day."""
+        key = (ticket_id, day)
+
+        if key not in self.mealy_history:
+            self.mealy_history[key] = []
+
+        self.mealy_history[key].append(step)
+
     def reset(self):
         """Clear the demo's history but keep the predetermined tickets."""
         self.usage.clear()
         self.pending_gate = None
+        self.mealy_history.clear()
