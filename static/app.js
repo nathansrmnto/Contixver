@@ -339,6 +339,14 @@ function renderGatePanel() {
 
   // Gate status
   const open = state.gate === "OPEN";
+  // Change the gate image based on the flask gate status.
+  const gateImage = $("gate-image");
+  const imagePath = open ? "/gate-open.png" : "/gate-closed.png";
+  // Only change the image if the gate status has changed to avoid unnecessary reloads.
+  if(gateImage.getAttribute("src") !== imagePath){
+    gateImage.src = imagePath;
+  }
+  gateImage.alt = open ? "Open entrance gate" : "Closed entrance gate";
   $("gate-status").className = `gate-status ${open ? "is-open" : "is-locked"}`;
   // Prevent another scan while the gate is processing a previous ticket.
   const verifyButton = $("verify-btn");
