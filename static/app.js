@@ -55,6 +55,8 @@ async function withBusy(button, work) {
   allButtons.forEach((b) => { b.dataset.wasDisabled = b.disabled; b.disabled = true; });
   button.classList.add("is-busy");
   state.busy = true;
+  ticketInput.disabled = true;
+  $("day-trigger").disabled = true;
   try {
     await work();
   } catch (error) {
@@ -63,6 +65,8 @@ async function withBusy(button, work) {
     state.busy = false;
     button.classList.remove("is-busy");
     allButtons.forEach((b) => { b.disabled = b.dataset.wasDisabled === "true"; });
+    ticketInput.disabled = false;
+    $("day-trigger").disabled = false;
     renderGatePanel();
   }
 }
@@ -71,12 +75,22 @@ async function withBusy(button, work) {
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
+  // Ignore new scan while an admission is still pending. The user must confirm passage or simulate a timeout first.
+  if(state.gate === "OPEN" || state.busy){ return; }
+
   const button = $("verify-btn");
   withBusy(button, async () => {
     const request = currentRequest();
     const result = await api("/api/scan", request);
     state.gate = result.gate || state.gate;
-    state.gateEvent = result.accepted ? "Admission approved" : "Scan rejected";
+    // validation errors (e.g., wrong format) do not change the gate state, so we don't update gateEvent here. 
+    if(result.accepted){
+      state.gateEvent = "Admission approved";
+    } else if(result.gate === "OPEN"){
+      state.gateEvent = "Previous admission pending";
+    } else {
+      state.gateEvent = "Scan rejected";
+    }
     renderScan(result, request);
     await refreshRegistry();
   });
@@ -302,6 +316,22 @@ function currentRow() {
   return state.rows.find((row) => row.ticket_id === ticketInput.value);
 }
 
+function findPendingAdmission(){
+  if(state.gate !== "OPEN") return null;
+
+  for(const row of state.rows){
+    for (const day of ["1","2","3"]){
+      if(PENDING_STATES.includes(row.days[day])){
+        return{
+          ticketId: row.ticket_id, day: day
+        };
+      }
+    }
+  }
+
+  return null;
+}
+
 function renderGatePanel() {
   const ticket = ticketInput.value;
   const day = daySelect.value;
@@ -310,6 +340,11 @@ function renderGatePanel() {
   // Gate status
   const open = state.gate === "OPEN";
   $("gate-status").className = `gate-status ${open ? "is-open" : "is-locked"}`;
+  // Prevent another scan while the gate is processing a previous ticket.
+  const verifyButton = $("verify-btn");
+  verifyButton.disabled = open || Boolean(state.busy);
+  const verifyWait = $("verify-wait");
+  verifyWait.hidden = !open;
   $("gate-value").textContent = open ? "OPEN" : "LOCKED";
   const gateEvent = $("gate-event");
   gateEvent.textContent = state.gateEvent;
@@ -338,10 +373,42 @@ function renderGatePanel() {
   setAction("timeout", pending, false);
   setAction("exit", inside, true);
 
+  const pendingAdmission = findPendingAdmission();
+
+  const differentTicket = pendingAdmission &&
+    (
+      pendingAdmission.ticketId !== ticket ||
+      pendingAdmission.day !== day
+    );
+
+  const recoveryButton = $("return-pending");
+  const pendingMessage = $("pending-message");
+
+  recoveryButton.hidden = !differentTicket;
+  pendingMessage.hidden = !differentTicket;
+
+  if (differentTicket) {
+    pendingMessage.textContent =
+      `${pendingAdmission.ticketId} on Day ${pendingAdmission.day} ` +
+      "is still waiting for passage or timeout.";
+  }
+
   $("gate-caption").textContent = ticket
     ? `CURRENT STATE · ${ticket} / DAY ${day}`
     : "CURRENT STATE · NO TICKET ENTERED";
 }
+
+$("return-pending").addEventListener("click", () => {
+  const pending = findPendingAdmission();
+
+  if (!pending) return;
+
+  ticketInput.value = pending.ticketId;
+  setDay(Number(pending.day));
+
+  renderRegistry();
+  renderGatePanel();
+});
 
 function setAction(kind, enabled, primary) {
   const button = document.querySelector(`[data-action="${kind}"]`);
@@ -367,6 +434,7 @@ function renderRegistry() {
     tr.classList.toggle("is-current", row.ticket_id === ticketInput.value);
     tr.title = `Load ${row.ticket_id}`;
     tr.addEventListener("click", () => {
+      if (state.busy) return;
       ticketInput.value = row.ticket_id;
       ticketInput.parentElement.classList.remove("is-invalid");
       renderRegistry();

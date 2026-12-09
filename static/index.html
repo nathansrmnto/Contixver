@@ -102,6 +102,11 @@
           <span>Verify ticket</span>
         </button>
 
+        <p id="verify-wait" class="small-print" hidden>
+        Please complete the previous admission first.
+        Confirm passage or simulate a timeout to continue scanning.
+        </p>
+
         <p class="note">
           <img src="/icon-info.svg" width="15" height="15" alt="">
           Local sample registry. No database connection required.
@@ -147,6 +152,9 @@
           </div>
           <button type="button" class="btn" data-action="timeout" disabled>Simulate timeout</button>
         </div>
+
+        <p id="pending-message" class="small-print" hidden></p>
+        <button type="button" class="btn" id="return-pending" hidden>Return to pending ticket</button>
 
         <p class="small-print">These buttons simulate trusted entrance/exit sensors. They do not prove that a person actually entered or exited.</p>
 

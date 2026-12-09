@@ -418,3 +418,6 @@ h1 { flex: 1; font-size: 44px; font-weight: 600; letter-spacing: -1.8px; }
   .registry-context, .registry-notes, .footer { flex-direction: column; align-items: flex-start; }
   .format-intro { width: 100%; }
 }
+[hidden] {
+  display: none !important;
+}

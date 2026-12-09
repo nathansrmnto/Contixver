@@ -87,16 +87,29 @@ class TicketService:
 
             move = transition(state, event)
             approved = "ACCEPT" in move.outputs
+
             if approved:
-                self.registry.set_state(ticket_id, day, move.next_state)
-                self.registry.pending_gate = (ticket_id, day)
+                            self.registry.set_state(ticket_id, day, move.next_state)
+                            self.registry.pending_gate = (ticket_id, day)
+
+            # Choose a message based on the Mealy output.
+            if approved:
+                reason = "Admission approved; waiting for passage."
+            elif "REJECT_DUPLICATE" in move.outputs:
+                reason = (
+                    f"Duplicate ticket: this ticket is already "
+                    f"inside for Day {day}."
+                )
+            elif "REJECT" in move.outputs:
+                reason = "Admission blocked by ticket-use rules."
+            else:
+                reason = "No admission action was performed."
 
             return {
                 **result,
                 "accepted": approved,
                 "stage": "Mealy",
-                "reason": "Admission approved; waiting for passage." if approved
-                          else "Admission blocked by ticket-use rules.",
+                "reason": reason,
                 "mealy": self._mealy_info(move),
             }
 
